@@ -2,7 +2,7 @@
 /* config.h.in.  Generated from configure.ac by autoheader.  */
 
 /* "General" */
-#define ERRFILECONNFORKS "/errfileconnforks"
+#define ERRFILECONNFORKS "/home/anderson/Workspace/Research/Swingxficgenerator/_install/errfileconnforks"
 
 /* Define to 1 if you have the `fork' function. */
 #define HAVE_FORK 1
@@ -94,7 +94,7 @@
 #define HAVE_WORKING_VFORK 1
 
 /* "General" */
-#define HOSTSFILE "/bin/latest/hosts"
+#define HOSTSFILE "/home/anderson/Workspace/Research/Swingxficgenerator/_install/bin/latest/hosts"
 
 /* Name of package */
 #define PACKAGE "Swingxficgenerator"
@@ -127,10 +127,10 @@
 #define SELECT_TYPE_ARG5 (struct timeval *)
 
 /* "General" */
-#define SPECSFILE "/specs.all"
+#define SPECSFILE "/home/anderson/Workspace/Research/Swingxficgenerator/_install/specs.all"
 
 /* "General" */
-#define STARTLISTENERFILENAME "/bin/startlistener"
+#define STARTLISTENERFILENAME "/home/anderson/Workspace/Research/Swingxficgenerator/_install/bin/startlistener"
 
 /* Define to 1 if you have the ANSI C header files. */
 #define STDC_HEADERS 1
