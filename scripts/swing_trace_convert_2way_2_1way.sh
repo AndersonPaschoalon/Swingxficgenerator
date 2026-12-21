@@ -62,7 +62,7 @@ tcpdumpfile=$1
 cat < /dev/null > dir0file
 cat < /dev/null > dir1file
 echo -ne "making dir0file and dir1file ..."
-tcpdump -nn -e -r ${tcpdumpfile} 2>/dev/null| grep IP| convert_date_precision | awk '{
+tcpdump -nn -e -r ${tcpdumpfile} 2>/dev/null| tcpdump_modern2old | grep IP| convert_date_precision | awk '{
     if(NR==1) { dir[$2]="0" ; dir[$4]="1" }
     thisdir=dir[$2];
 

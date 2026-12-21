@@ -1571,7 +1571,7 @@ skipthistest:
 #ifdef DEBUG_REQRSPSIZE
 								fprintf(stderr, "DEBUGREQRSPSIZE: original/actual REQ: %ld %ld RSP: %ld %ld\n", DEBUG_REQRSPSIZE_REQ_original, DEBUG_REQRSPSIZE_REQ_sent, DEBUG_REQRSPSIZE_RSP_original, DEBUG_REQRSPSIZE_RSP_sent);
 #endif
-								free(vnservernum);
+								/* free(vnservernum); PATCH 2026: freed once per req/rsp pair but strdup-ed once per conn -> double free abort on modern glibc */
 							} /* for loop num of req/resp per conn */
 
 #ifdef DEBUG_SLOWNESS
@@ -1595,7 +1595,7 @@ skipthistest:
 								/*free everything */
 	//							free(clnt);
 	//							free(srvr);
-							exit(0);
+							_exit(0); /* PATCH 2026: _exit, see below */
 						}/* for conn. fork =0 */
 						else {
 							if(connforkpid<1)
@@ -1655,9 +1655,9 @@ skipthistest:
 	//							free(srvr);
 							//	fprintf(stderr, "this sess over \n");
 //								fflush(stderr);
-								fclose(indifile);
+								/* fclose(indifile); PATCH 2026: fclose/exit in a forked child lseeks the fd shared with the parent -> parent re-reads indifile forever */
 								fclose(errfile);
-			exit(0);
+			_exit(0); /* PATCH 2026: was exit(0) */
 
 		} /* fork()==0 */
 		else {/*{{{*/

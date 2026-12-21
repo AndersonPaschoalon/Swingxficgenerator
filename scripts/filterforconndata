@@ -32,7 +32,7 @@
 ###################################################################################
 NLINES=6
 cat $1 | awk -v nLINES=$NLINES '{
-	NLINES=strtonum(nLINES);
+	NLINES=nLINES+0; # was strtonum() (gawk-only); mawk compat
 	fid=$3"#"$5;
 	if(fid==previd) {
 		lines++;

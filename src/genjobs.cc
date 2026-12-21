@@ -374,6 +374,8 @@ int process_class_cdf(generate_class * gen_class) {
 thisappover:
 	//sleep(0);
 		printf(" -----------------------------------------------------------\n timebin %f default_time %d \n", timebin, default_time);
+	/* PATCH 2026: missing return = UB in C++; modern g++ -O2 turned it into an infinite loop */
+	return sess_generated;
 }
 
 void Usage(char * argv[]) {

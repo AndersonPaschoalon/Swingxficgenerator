@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+# GAMBIARRA (2026): Swing's extraction scripts parse the *text* output of the
+# 2008-era tcpdump (3.9.x).  Modern tcpdump (4.x) prints TCP lines differently:
+#   new: <ts> MAC > MAC, ethertype IPv4 (0x0800), length 62: A.p > B.q: Flags [S.], seq 1, ack 2, win 5840, options [mss 1380], length 0
+#   old: <ts> MAC > MAC, ethertype IPv4 (0x0800), length 62: IP A.p > B.q: S 1:1(0) ack 2 win 5840 <mss 1380>
+# This filter rewrites stdin (output of `tcpdump -nn -e -r file`) into the old
+# syntax so the unmodified Swing parsers (separateintoport_files, getconndata,
+# ...) can read it.  Non-TCP lines only get the "IP " marker inserted.
+import re
+import sys
+
+LINE = re.compile(r'^(?P<pre>.*?length \d+): (?:IP )?(?:vlan [^:]*?ethertype IPv4, )?'
+                  r'(?P<src>\d+\.\d+\.\d+\.\d+\.\d+) > (?P<dst>\d+\.\d+\.\d+\.\d+\.\d+): (?P<body>.*)$')
+TCP = re.compile(r'^Flags \[(?P<flags>[^\]]*)\](?P<rest>.*)$')
+
+
+def convert_tcp(flags, rest):
+    old_flags = ''.join(c for c in flags if c in 'SFPRU') or '.'
+    seq = ack = win = opts = None
+    length = 0
+    m = re.search(r'seq (\d+(?::\d+)?)', rest)
+    if m:
+        seq = m.group(1)
+    m = re.search(r'\back (\d+)', rest)
+    if m:
+        ack = m.group(1)
+    m = re.search(r'\bwin (\d+)', rest)
+    if m:
+        win = m.group(1)
+    m = re.search(r'options \[([^\]]*)\]', rest)
+    if m:
+        opts = m.group(1)
+    m = re.search(r', length (\d+)', rest)
+    if m:
+        length = int(m.group(1))
+    out = [old_flags]
+    if seq is not None:
+        if ':' in seq:
+            a, b = seq.split(':')
+            out.append('%s:%s(%d)' % (a, b, int(b) - int(a)))
+        else:
+            out.append('%s:%s(%d)' % (seq, int(seq) + length, length))
+    if ack is not None:
+        out += ['ack', ack]
+    if win is not None:
+        out += ['win', win]
+    if opts:
+        out.append('<%s>' % opts)
+    return ' '.join(out)
+
+
+for line in sys.stdin:
+    line = line.rstrip('\n')
+    m = LINE.match(line)
+    if not m:
+        print(line)
+        continue
+    body = m.group('body')
+    t = TCP.match(body)
+    if t:
+        body = convert_tcp(t.group('flags'), t.group('rest'))
+    print('%s: IP %s > %s: %s' % (m.group('pre'), m.group('src'), m.group('dst'), body))

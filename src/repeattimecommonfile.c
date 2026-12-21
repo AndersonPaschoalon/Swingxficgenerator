@@ -343,7 +343,7 @@ char this_line[1024];
 
 int populate(struct value *v, char *thisline) 
 {
-	char thisparam[20] , thiskind[10], thisfile[20], dummyseed[20];
+	char thisparam[256] , thiskind[256], thisfile[256], dummyseed[256]; /* PATCH 2026: were [20]/[10]; file names like specs_param_REQ_80_Http overflow */
 	int thisvalue, thisseed;
 	struct paramstruct * thisstruct;
 	int min, max;
@@ -498,7 +498,7 @@ int main(int argc, char *argv[]) {
 
 	//if(repeattimes==1) exit(0);
 
-	newfilename=(char *) malloc((strlen(timecommonfile)+4)*sizeof(char));
+	newfilename=(char *) malloc((strlen(timecommonfile)+5)*sizeof(char)); /* PATCH 2026: was +4, one byte short for ".new\0" (glibc FORTIFY abort) */
 	sprintf(newfilename,"%s.new",timecommonfile);
 	foriginal=fopen(timecommonfile,"r");
 	if(!foriginal) {
