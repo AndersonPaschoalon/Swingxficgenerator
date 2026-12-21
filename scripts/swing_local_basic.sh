@@ -7,11 +7,14 @@
 #
 # Usage: swing_local_basic.sh <pcap> <workdir> [port=80] [class=HTTP] [seed=3335] [fh=Trace]
 #   class must be one generic_class.cc knows (HTTP, SMTP, FTP, NNTP, P2P, HTTPS, ...)
-# Needs: SWINGHOME=<repo>/_install, PATH=$SWINGHOME/bin:$PATH (see RUNNING-BASIC.md)
+# Build first with scripts/build_local.sh. SWINGHOME defaults to the install prefix
+# this script lives in (<repo>/_install); its bin/ is prepended to PATH.
 set -u
 pcap=$(readlink -f "$1"); work=$2; port=${3:-80}; class=${4:-HTTP}; seed=${5:-3335}; fh=${6:-Trace}
 export LC_ALL=C   # awk/printf must print '.' decimals (pt_BR locale breaks the CDFs)
-: "${SWINGHOME:?set SWINGHOME}"
+SWINGHOME=${SWINGHOME:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}
+export SWINGHOME PATH="$SWINGHOME/bin:$PATH"
+[ -x "$SWINGHOME/bin/genjobs" ] || { echo "ERROR: Swing not built (run scripts/build_local.sh)" >&2; exit 1; }
 die() { echo "ERROR: $*" >&2; exit 1; }
 
 mkdir -p "$work" && cd "$work" || die "workdir"

@@ -26,3 +26,13 @@ src/repeattimecommonfile
 src/separateintoport_files
 src/startlistener
 src/vals_prctile
+# autotools outputs: generated per checkout by scripts/build_local.sh (configure
+# embeds the absolute --prefix in them, so they must not be versioned)
+/Makefile
+/src/Makefile
+/scripts/Makefile
+/config.h
+/config.log
+/config.status
+/stamp-h1
+src/.deps/
