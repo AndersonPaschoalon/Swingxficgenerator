@@ -1,7 +1,9 @@
-# local build/install/run artifacts (2026 basic-run setup)
+# local build/install/run artifacts (2026 basic-run setup, see Docs/setup.md)
 _install/
 _deps/
 work/
+# captures of generated traffic (see Docs/basic-run.md)
+*.pcap
 *.o
 src/0_1_separate
 src/allpairs_smarter

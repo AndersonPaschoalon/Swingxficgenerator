@@ -11,6 +11,73 @@ Since the Author [**Kashi Venkatesh Vishwanath**](AUTHORS) allowed to redistribu
 
 The original readme file, with a quick introduction, can be found [**here**](README).
 
+## Documentation
+
+The original instructions assume the authors' cluster (ModelNet, gexec, NFS). On branch
+`run/basic-scenario`, we run the original pipeline on a single modern Linux host instead, with
+minimal patches. The reference documentation is in [`Docs/`](Docs/):
+
+| Document | Content |
+|---|---|
+| [Docs/architecture.md](Docs/architecture.md) | the model, binaries and scripts, data file formats, wire protocol |
+| [Docs/workflow.md](Docs/workflow.md) | the pipeline stages (pcap → params → specs → sessions → traffic), original vs. local |
+| [Docs/setup.md](Docs/setup.md) | dependencies, build, environment, compiled-in paths, capture permissions |
+| [Docs/basic-run.md](Docs/basic-run.md) | the tested scenario, results, patches and known issues |
+| [Docs/paper/](Docs/paper/) | the Swing papers |
+| [Docs/kanban/](Docs/kanban/) | project task board |
+
+## Build
+
+We tested the build on Ubuntu (gcc 13, glibc 2.39, tcpdump 4.99). First, we install the
+dependencies:
+
+```bash
+sudo apt install build-essential python3 tcpdump gawk bc strace
+```
+
+Then, from the repository root:
+
+```bash
+scripts/build_local.sh
+```
+
+The script configures with `--prefix=<repo>/_install`, builds and installs everything there.
+Autotools are not needed. If `gawk` is missing, the script unpacks the Ubuntu package locally
+into `<repo>/_deps/` (no sudo). All build outputs are gitignored. See
+[Docs/setup.md](Docs/setup.md) for details.
+
+## Running the basic scenario
+
+The local driver runs the whole pipeline with one client and one server on localhost:
+
+```bash
+_install/bin/swing_local_basic.sh <pcap> <workdir> [port=80] [class=HTTP] [seed=3335] [filehandle=Trace]
+```
+
+The tested command, with the `lan-gateway-10s.pcap` trace from our `Pcaps` data repository, is:
+
+```bash
+_install/bin/swing_local_basic.sh <pcaps>/lan-gateway-10s.pcap work/lgw 80 HTTP 3335 Lgw
+```
+
+It ends with a summary; the specification and the generated traffic must agree exactly:
+
+```
+spec:      sessions 67 conns 199 REQ bytes 782450 RSP bytes 2397761
+generated: connects 199 client sent 782450 client recv 2397761
+```
+
+The driver needs no root privilege. To also capture the generated traffic, we run tcpdump
+in another terminal before starting the driver (HTTP uses server port 20080):
+
+```bash
+sudo tcpdump -i lo -w swing.pcap 'tcp port 20080'
+```
+
+We assume that the `sudo` commands above work on the target machine; they were not part of the
+tested run. Results, patches and known issues (for example, all sessions start at t≈0) are in
+[Docs/basic-run.md](Docs/basic-run.md).
+
 If you use **Swingxficgenerator** in any work, please, cite the original paper. I also recomment the reading for a deeper undertanding of the tool.
 
 > **Plain Text**
