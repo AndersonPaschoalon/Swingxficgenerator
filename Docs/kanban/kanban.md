@@ -10,9 +10,10 @@
 
 #### ✅🧪▶️ Rodar o Swing no cenário básico
 
-**Resultado (2026-12-21, branch `run/basic-scenario`, commits `5102c37` e `1a7ddea`, sem push).** O Swing roda de
-ponta a ponta para TCP/HTTP. A extração e a geração são as originais do Swing, e o tráfego é real, em localhost.
-Comando: `scripts/swing_local_basic.sh <pcap> <workdir> 80 HTTP <porta> <nome>`; detalhes em `RUNNING-BASIC.md`.
+**Resultado (2026-12-21, branch `run/basic-scenario`).** O Swing roda de ponta a ponta para TCP/HTTP. A extração e a
+geração são as originais do Swing, e o tráfego é real, em localhost.
+Build: `scripts/build_local.sh`. Execução: `_install/bin/swing_local_basic.sh <pcap> <workdir> 80 HTTP <seed> <nome>`.
+Detalhes em `Docs/basic-run.md`; build e dependências em `Docs/setup.md`.
 
 Teste com `lan-gateway-10s.pcap` (porta 80):
 - conexões: 199 geradas contra 195 SYNs na fonte;
@@ -21,9 +22,8 @@ Teste com `lan-gateway-10s.pcap` (porta 80):
 - o `generator_daemon` cumpre o spec exatamente (conferido com strace).
 
 Há dois stand-ins rotulados: o mapeamento de hosts para loopback, que substitui o ModelNet, e a orquestração local,
-que substitui o gexec. Os patches são pequenos e marcados `PATCH 2026`/`GAMBIARRA`: conversor de texto do tcpdump
-moderno, `strtonum` sob mawk, `return` faltando no `genjobs`, buffers pequenos, double free e `_exit` no fork.
-Rodar sempre com `LC_ALL=C`. O gawk está em `_deps/`, sem instalação no sistema.
+que substitui o gexec. Os patches são pequenos e marcados `PATCH 2026`/`GAMBIARRA` (tabela em `Docs/basic-run.md`).
+O build é reproduzível num clone limpo, sem caminhos absolutos versionados.
 
 ---
 
