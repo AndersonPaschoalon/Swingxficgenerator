@@ -25,6 +25,7 @@ minimal patches. The reference documentation is in [`Docs/`](Docs/):
 | [Docs/basic-run.md](Docs/basic-run.md) | the tested scenario, results, patches and known issues |
 | [Docs/paper/](Docs/paper/) | the Swing papers |
 | [Docs/kanban/](Docs/kanban/) | project task board |
+| [ReleaseNotes.md](ReleaseNotes.md) | version history |
 
 ## Build
 
