@@ -24,12 +24,12 @@ privilege. `work/` is gitignored.
 ## 2. Results (`lan-gateway-10s.pcap`, port 80, seed 3335)
 
 ```
-generator_daemon rc=0 elapsed=10.77s           (trace duration 9-10 s)
-spec:      sessions 67 conns 199 REQ bytes 782450 RSP bytes 2397761   (timecommonfile.new)
-generated: connects 199 client sent 782450 client recv 2397761         (strace of generator_daemon)
+generator_daemon rc=0 elapsed=13.27s           (trace duration 9-10 s)
+spec:      sessions 63 conns 177 REQ bytes 748221 RSP bytes 2224144   (timecommonfile.new)
+generated: connects 177 client sent 748221 client recv 2224144         (strace of generator_daemon)
 source:    pkts 5162 to-port payload 323195 from-port payload 2807321 (tcpdump on the pcap, tcp port 80)
 source:    SYNs to port: 195
-lo delta:  pkts 5362 bytes 3.46 MB                                    (/sys/class/net/lo/statistics)
+lo delta:  pkts 4992 bytes 3.23 MB                                    (/sys/class/net/lo/statistics)
 ```
 
 The elapsed time and the loopback counters vary from run to run; the spec and
@@ -38,13 +38,17 @@ generated lines are deterministic for a given seed.
 - **Generator vs. specification (confirmed):** the byte counts match exactly, for
   connections and for request and response bytes. `generator_daemon` and
   `listener` execute the indifile faithfully.
-- **Source vs. specification:** the number of connections is close (199 vs. 195).
-  Response bytes are 0.85× the source and request bytes 2.4×. The extracted REQ
+- **Source vs. specification:** the number of sessions is close (63 vs. the 61
+  that stage 1 found in the trace), and so is the number of connections (177 vs.
+  195 SYNs). Response bytes are 0.79× the source and request bytes 2.3×. The extracted REQ
   distribution has a few very large values (177997, twice) that are replayed.
   This is model and extraction behaviour, not something our setup changed.
-- **Timing (confirmed bug, not fixed):** all generated sessions start at t≈0 (see
-  Section 6, item 1). Connections per second: generated `73 42 28 20 18 9 4 4 1`,
-  source `16 12 18 22 31 28 46 14 1 7`.
+- **Timing:** sessions now start over the whole duration of the trace (0 to
+  8.9 s), drawn from the inter-session times of the source (see Section 6,
+  item 1). Connections per second, counted from the first one: generated
+  `22 19 22 12 10 23 24 24 13 8`, source `17 12 19 21 31 28 47 12 4 4`. Before
+  the fix, all sessions started at t≈0 and the generated series was
+  `73 42 28 20 18 9 4 4 1`.
 - `http.pcap` (43 packets, 2 connections) is extracted correctly, but `genjobs`
   produces **0 sessions**, and the driver stops with "no sessions". We should use
   traces with at least tens of sessions.
@@ -100,6 +104,7 @@ All patches are marked `PATCH 2026` or `GAMBIARRA` in the code.
 | `scripts/swing_trace_convert_2way_2_1way.sh` | pipes through `tcpdump_modern2old` | as above |
 | `scripts/filterforconndata` | `strtonum(x)` → `x+0` | gawk-only function, but the script calls plain `awk` (mawk). Without the change the output is empty, and so are all parameters |
 | `src/genjobs.cc` | `return sess_generated;` at the end of `process_class_cdf` | a missing return in a non-void C++ function is undefined behaviour. g++ -O2 turned it into an infinite loop (24 GB of output) |
+| `src/genjobs.cc` | session arrivals in `process_class_cdf`: the next session starts one sampled inter-session gap after the previous one | every session started at t = 0 (Section 6, item 1) |
 | `src/generic_class.cc` | `command[10]`, `this_class[10]` → `[256]` | stack smashing on the debug lines of `genjobs` and on long class names |
 | `src/repeattimecommonfile.c` | `malloc(len+4)` → `+5`; `thisparam`/`thiskind`/`thisfile`/`dummyseed` buffers → 256 | glibc FORTIFY abort: file names such as `specs_param_REQ_80_Lgw` overflow `[20]` |
 | `src/generator_daemon.c` | removed `free(vnservernum)` inside the per-pair loop | double free for connections with numpairs > 1 (abort on modern glibc) |
@@ -112,18 +117,25 @@ The model and the parameter semantics were not changed.
 
 ## 6. Known issues and caveats
 
-1. **Session arrivals in `genjobs` are broken (confirmed, left as is).** In
-   `process_class_cdf`, `getx` is already scaled by `default_time` and is then
-   multiplied by `default_time` again in the acceptance test. It is also computed
-   as the *difference* of two consecutive gap values, while `getsessstartcdf`
-   writes gaps, not a cumulative time. As a result, a session is accepted (almost)
-   only when that difference is ≤ 0. Every `TIME` offset comes out negative (for
-   example -795176), so every session starts at t = 0, and the connections inside
-   a session are spread only by interconn and interRRE. The session *count* is
-   still right, because it is capped at 1.1 × the number of sessions. Fixing this
-   means choosing a semantics, which is a model decision left open. The debug
-   print "will advance by cdfx[thisx]*default_time" suggests the intent: advance
-   by a random empirical gap.
+1. **Session arrivals in `genjobs` (fixed in v0.4.0.0).** In the original
+   `process_class_cdf`, `getx` was already scaled by `default_time` and was then
+   multiplied by `default_time` again in the acceptance test. It was also
+   computed as the *difference* of two consecutive gap values, while
+   `getsessstartcdf` writes gaps, not a cumulative time. As a result, a session
+   was accepted (almost) only when that difference was ≤ 0. Every `TIME` offset
+   came out negative (for example -795176), so every session started at t = 0,
+   and the connections inside a session were spread only by interconn and
+   interRRE. The SIGCOMM'06 paper (Section 4) states the intent: session start
+   times are generated "according to the distribution of inter-session times
+   measured in the original trace". The paper does not detail the algorithm,
+   so we adopted the simplest reading, which the original debug print ("will
+   advance by cdfx[thisx]*default_time") also suggests: the next session starts
+   one gap after the previous one, with the gap drawn from the empirical
+   inter-session distribution and scaled by the trace duration. The gap is still
+   divided by `NUMSESSION_TIMES` (and `PRCHTTP` for HTTP), as in the original
+   code, so that scaling the number of sessions keeps the duration. Generation
+   stops at the end of the trace duration or at 1.1 × the number of sessions,
+   whichever comes first. This is our assumption, not the authors' code.
 2. **No network emulation.** ModelNet per-host RTT, bandwidth and loss are not
    reproduced, and loopback RTT is about 0. Stage 1 still estimates RTT, capacity
    and loss (see `<port>/rtt_*`, `plr*`, `capaestimatefile`), but nothing uses

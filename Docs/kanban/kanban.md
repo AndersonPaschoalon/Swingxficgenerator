@@ -25,6 +25,28 @@ Há dois stand-ins rotulados: o mapeamento de hosts para loopback, que substitui
 que substitui o gexec. Os patches são pequenos e marcados `PATCH 2026`/`GAMBIARRA` (tabela em `Docs/basic-run.md`).
 O build é reproduzível num clone limpo, sem caminhos absolutos versionados.
 
+#### ✅🧪🔍 Decidir a correção do tempo de chegada de sessões no genjobs
+
+**Decisão (2026-12-22, Anderson):** se o bug compromete as distribuições e o paper não detalha o algoritmo, adotar
+a solução mais simples possível.
+
+**O que os papers dizem:** o SIGCOMM'06 (Seção 4) só afirma que os inícios de sessão são gerados "according to the
+distribution of inter-session times measured in the original trace". O algoritmo não aparece em nenhum dos quatro
+papers de `Docs/paper/`.
+
+**O bug comprometia a execução:** todos os offsets saíam negativos, e as 67 sessões começavam em t = 0. As conexões
+por segundo eram `73 42 28 20 18 9 4 4 1`, contra `17 12 19 21 31 28 47 12 4 4` na fonte.
+
+**Correção (`src/genjobs.cc`, `process_class_cdf`):** a próxima sessão começa um gap depois da anterior. O gap é
+sorteado da distribuição empírica de tempos entre sessões e escalado pela duração do trace, como o print de
+debug original já sugeria. A divisão por `NUMSESSION_TIMES`/`PRCHTTP` foi mantida. A geração para no fim da
+duração ou em 1,1 × o número de sessões. Essa leitura é nossa e está documentada em `Docs/basic-run.md`.
+
+**Resultado (lan-gateway-10s, porta 80, seed 3335):**
+- 63 sessões (61 na fonte), distribuídas entre 0 e 8,9 s, e 177 conexões (195 SYNs na fonte).
+- Conexões por segundo: `22 19 22 12 10 23 24 24 13 8`.
+- O spec e o tráfego gerado batem byte a byte, e duas rodadas dão o mesmo `timecommonfile.new`.
+
 ---
 
 ## 🚧 Em andamento / próximo imediato
@@ -33,20 +55,15 @@ O build é reproduzível num clone limpo, sem caminhos absolutos versionados.
 
 ## 📋 Backlog
 
-#### ⬜🧪🔍 Decidir a correção do tempo de chegada de sessões no genjobs
-
-Em `process_class_cdf` (`src/genjobs.cc`), o passo de tempo é multiplicado pela duração duas vezes e calculado
-como diferença de dois gaps, de modo que todo offset de início de sessão sai negativo. Com isso, todas as sessões
-começam em t=0 e as conexões se concentram no início: 73, 42, 28, 20... por segundo, contra 16, 12, 18, 22, 31...
-na fonte. Corrigir exige decidir o que o código pretendia fazer (decisão de modelo). Não foi alterado.
-
 #### ⬜🧪🔐 Capturar o tráfego do Swing em pcap e instalar o gawk
 
-Ações que pedem `sudo` e ficaram de fora:
-1. Capturar o tráfego gerado: `sudo tcpdump -i lo -w swing.pcap 'tcp port 20080'`, ou uma única vez
-   `sudo setcap cap_net_raw,cap_net_admin=eip $(which tcpdump)`.
-2. `sudo apt install gawk`, que substitui o wrapper em `_deps/` e `_install/bin/gawk`.
-Depois, comparar o pcap gerado com a fonte (por exemplo, com o pipeline `Analysis/` do OpenLiTGen).
+`gawk` já está instalado no sistema (2026-12-22). O `build_local.sh` agora remove o wrapper local quando acha o gawk
+do sistema, e o cenário básico rodou com `/usr/bin/gawk`, com resultado reproduzível.
+
+Falta a ação que pede `sudo`:
+1. Capturar o tráfego gerado com `sudo tcpdump -i lo -w swing.pcap 'tcp port 20080'`, ou dar a capability uma
+   única vez com `sudo setcap cap_net_raw,cap_net_admin=eip $(which tcpdump)`.
+2. Comparar o pcap gerado com a fonte, por exemplo com o pipeline `Analysis/` do OpenLiTGen.
 
 #### ⬜🧪📦 Revisar e integrar o branch run/basic-scenario
 

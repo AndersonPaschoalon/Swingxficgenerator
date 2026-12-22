@@ -25,7 +25,12 @@ make install
 # gawk: some extraction scripts call `gawk` explicitly; Ubuntu ships only mawk.
 # Use the system gawk if present, otherwise unpack the distro package locally
 # (no sudo, nothing installed system-wide) into <repo>/_deps/gawk.
-if ! command -v gawk >/dev/null 2>&1; then
+# The search skips $PREFIX/bin, so that our own wrapper is not taken for a
+# system gawk; once gawk is installed, a wrapper left by an earlier build goes.
+SYSPATH=$(printf '%s' "$PATH" | tr ':' '\n' | grep -vxF "$PREFIX/bin" | paste -sd: -)
+if PATH="$SYSPATH" command -v gawk >/dev/null 2>&1; then
+	rm -f "$PREFIX/bin/gawk"
+else
 	if [ ! -x "$REPO/_deps/gawk/usr/bin/gawk" ]; then
 		tmp=$(mktemp -d)
 		(cd "$tmp" && apt-get download gawk libsigsegv2 && for d in *.deb; do dpkg -x "$d" root; done)

@@ -48,7 +48,8 @@ absolute path. It performs three steps:
    `apt-get download gawk libsigsegv2` (no sudo, nothing installed system-wide),
    unpacks the packages into `<repo>/_deps/gawk` and installs a wrapper with a
    relative path in `_install/bin/gawk`. After `sudo apt install gawk`, this
-   step is skipped.
+   step is skipped, and a wrapper left by an earlier build is removed, so the
+   system gawk is used.
 
 The configure outputs (`config.h`, `config.status`, `config.log`, the
 `Makefile`s, `stamp-h1`, `src/.deps`), the object files, the binaries in `src/`,

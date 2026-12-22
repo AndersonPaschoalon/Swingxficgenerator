@@ -9,9 +9,7 @@ model parameters and generates real TCP/HTTP traffic on localhost. The
 extraction and the generation are Swing's own; two labeled stand-ins replace
 the parts of the original testbed we do not have (ModelNet and gexec). The
 build is reproducible from a fresh clone, with no versioned absolute paths.
-Known issues: in `genjobs`, every session start offset is negative, so all
-sessions start at `t = 0` (the fix is a model decision, still open); the
-driver handles one port (class) per run and TCP only; RTT, capacity and loss
+Known issues: the driver handles one port (class) per run and TCP only; RTT, capacity and loss
 are extracted but not emulated. See `Docs/basic-run.md`. This version has not
 been tagged yet.
 
@@ -46,6 +44,12 @@ been tagged yet.
   paths of an old machine. They are no longer versioned (see `.gitignore`).
 - `genjobs`: a missing `return` (undefined behavior) became an infinite loop
   with modern g++.
+- `genjobs`: every session start offset was negative, so all sessions started
+  at `t = 0`. Session start times now follow the inter-session times of the
+  original trace, as the SIGCOMM'06 paper describes; the paper does not give
+  the algorithm, and our reading is documented in `Docs/basic-run.md`.
+- `build_local.sh`: once gawk is installed on the system, the local gawk
+  wrapper of an earlier build is removed, so the system gawk is used.
 - `generic_class` and `repeattimecommonfile`: stack buffer overflows (the
   latter aborted under `_FORTIFY_SOURCE`).
 - `generator_daemon`: a double free; the child processes now call `_exit`

@@ -64,8 +64,8 @@ _install/bin/swing_local_basic.sh <pcaps>/lan-gateway-10s.pcap work/lgw 80 HTTP 
 It ends with a summary; the specification and the generated traffic must agree exactly:
 
 ```
-spec:      sessions 67 conns 199 REQ bytes 782450 RSP bytes 2397761
-generated: connects 199 client sent 782450 client recv 2397761
+spec:      sessions 63 conns 177 REQ bytes 748221 RSP bytes 2224144
+generated: connects 177 client sent 748221 client recv 2224144
 ```
 
 The driver needs no root privilege. To also capture the generated traffic, we run tcpdump

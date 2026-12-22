@@ -281,94 +281,41 @@ int process_class_cdf(generate_class * gen_class) {
 			fprintf(stdout,"*********default_time %f\n", default_time);
 		printf(" searched at random thisrand %f thisx %d gen_class->cdfx[thisx] %f gen_class->cdfy[thisx] %f \n", thisrand, thisx, gen_class->cdfx[thisx], gen_class->cdfy[thisx]);
 		printf(" will advance by %f fraction of %f = %f \n", getx, default_time, 1.0*getx*default_time);
-		//thisx=(int)(thisrand*gen_class->cdfnum);
-		if(thisx!=(gen_class->cdfnum -1)){
-			/* getx = time
-			   gety = sessions */
-			getx=(gen_class->cdfx[thisx+1] - gen_class->cdfx[thisx])*default_time;
-			gety=(gen_class->cdfy[thisx+1] - gen_class->cdfy[thisx])*gen_class->num_users;
-		//	printf(" %f sessions in %f time \n", gety, getx);
-			if(getx>0){
-				//generated=(int) (skipperiod*gety/getx);
-				//diff=diff+(skipperiod* gety/getx - generated);
-				generated=(int) gety;
-				diff=diff+(gety - generated);
-			}
-			else generated=1;
+		/* PATCH 2026: session arrivals.
+		 * The paper (SIGCOMM'06, Section 4) generates "session start times
+		 * according to the distribution of inter-session times measured in
+		 * the original trace". getsessstartcdf writes, per session, the GAP
+		 * to the previous session as a fraction of the trace duration
+		 * (column 1, cdfx), not a cumulative time. The original code took
+		 * the difference of two consecutive gaps, scaled it by default_time
+		 * twice, and accepted (almost) only non-positive values: every
+		 * offset came out negative and every session started at t = 0.
+		 * Here, as the debug print above intends, the next session starts
+		 * one sampled gap after the previous one. The gap is divided by
+		 * effectivenumsession, as before, so that NUMSESSION_TIMES (and
+		 * PRCHTTP) more sessions fit in the same duration. */
+		if(!strncmp(gen_class->class_name, "HTTP",4)) {
+			effectivenumsession=NUMSESSION_TIMES*PRCHTTP;
+		} else {
+			effectivenumsession=NUMSESSION_TIMES;
 		}
-		else {
-			getx=0;
-			generated=1;
+		getx=gen_class->cdfx[thisx]*default_time/effectivenumsession;
+		if(getx<0) getx=0;
+		if(timebin+getx>=default_time) {
+			printf(" next session at %f would start after default_time %f\n", timebin+getx, default_time);
+			break;
 		}
-		if(diff>1) {
-			generated+=1;
-			diff=diff-1;
+		timebin+=getx;
+		seconds=(int) timebin;
+		generated=1;
+		if((sess_generated + generated ) >(1+0.1)*(gen_class->num_users)) {
+			fprintf(stdout,"will not print generate \n");
+			goto thisappover;
 		}
-
-		//if((timebin+getx*default_time)<=default_time*gen_class->lasttime) {}
-
-			fprintf(stdout,"*********default_time%f\n", default_time);
-			fprintf(stdout,"*********generated=%d\n", generated);
-			fprintf(stdout,"*********sess_generated + generated %d  (gen_class->num_users) %d\n", sess_generated+generated, gen_class->num_users);
-			fprintf(stdout,"********* ( timebin + getx*default_time) %f <= (?) default_time %f\n", timebin+getx*default_time, default_time);
-
-			if(!strncmp(gen_class->class_name, "HTTP",4)) {
-				effectivenumsession=NUMSESSION_TIMES*PRCHTTP;
-			} else {
-				effectivenumsession=NUMSESSION_TIMES;
-			}
-		if((timebin+getx*default_time/effectivenumsession)<=default_time) {
-			printf("yes\n");
-			fprintf(stdout, " timebin %f getx*default_time %f <=  default_time %f\n", timebin, getx*default_time, default_time);
-
-			printf("time bin before %f \n", timebin);
-	//		printf("name=>%s\n", gen_class->class_name);
-	//		if(!strncmp(gen_class->class_name, "SQUID",5)) {
-			if(!strncmp(gen_class->class_name, "HTTP",4)) {
-				printf(" squid numsess \n");
-				printf(" instd of %f we will advance time by %f \n", (1.0*getx*default_time )/ (1.0), (1.0*getx*default_time )/ (1.0*NUMSESSION_TIMES*PRCHTTP) );
-				printf("so a timebin of %f secs becomes ", timebin/1000);
-				timebin+=(1.0*getx*default_time )/ (1.0*NUMSESSION_TIMES*PRCHTTP) ;
-
-			} else {
-				printf(" squid numsess \n");
-				printf(" instd of %f we will advance time by %f \n", (1.0*getx*default_time )/ (1.0), (1.0*getx*default_time )/ (1.0*NUMSESSION_TIMES) );
-				printf("so a timebin of %f secs becomes ", timebin/1000);
-				timebin+=(1.0*getx*default_time )/ (1.0*NUMSESSION_TIMES) ;
-			}
-		//	else{
-		//	timebin+=1.0*(getx)*default_time;
-		//	}
-			printf("time bin after %f \n", timebin/1000);
-			seconds=(int) timebin;
-			generated=1;
-			fprintf(stdout,"generated=%d\n", generated);
-			fprintf(stdout,"sess_generated + generated %d (gen_class->num_users) %d\n", sess_generated+generated, gen_class->num_users);
-			//if((sess_generated + generated ) >(1+0.05)*(gen_class->num_users-2)) {}
-	//		if((sess_generated + generated ) >(gen_class->num_users)) {}
-			if((sess_generated + generated ) >(1+0.1)*(gen_class->num_users)) {
-				fprintf(stdout,"will not print generate \n");
-				generated=0;
-				goto thisappover;
-			} 
-				else {
-					fprintf(stdout, " will print generate\n");
-				}
-			if(generated>0) printf("GENERATE %s %d normal %d reserved %d normal_req %d reserved_req %d total offset %d Sat Dec 6 19:31:14 EST 2003\n", gen_class->class_name,0, generated, 0, generated, generated, seconds);
-			sess_generated+=generated;
-			if(sess_generated >=(1-0.05)*(gen_class->num_users -2 )) less_sess=0;
-			loopout=0;
-		}
-		else {
-			loopout++;
-			printf("no\n");
-			printf("loopout\n");
-			fprintf(stdout, " timebin %f getx*default_time %f >  default_time %f\n", timebin, getx*default_time, default_time);
-			if(loopout==10) goto thisappover;
-		}
+		printf("GENERATE %s %d normal %d reserved %d normal_req %d reserved_req %d total offset %d Sat Dec 6 19:31:14 EST 2003\n", gen_class->class_name,0, generated, 0, generated, generated, seconds);
+		sess_generated+=generated;
 		printf(" time bin %f\n", timebin);
 		printf("----------------------------------------------------------------------------\n");
-		timebin+=getx;
 	}
 		printf(" time bin no longer < default_time\n");
 thisappover:
