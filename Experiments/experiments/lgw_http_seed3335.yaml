@@ -1,0 +1,34 @@
+# lan-gateway-10s.pcap, port 80: source trace vs. one Swing run (seed 3335)
+# Inputs come from Experiments/run_lgw_http.sh: the source trace is read from
+# $SWING_PCAPS (the directory of our Pcaps data repository), and the Swing runs
+# from Experiments/runs/. Relative paths are relative to this file.
+experiment_name: lgw_http_seed3335
+description: "lan-gateway-10s.pcap, port 80: source trace vs. one Swing run (seed 3335)"
+results_dir: results
+
+ground_truth:
+  name: Trace
+  pcaps: ${SWING_PCAPS}/lan-gateway-10s.pcap
+  server_port: 80
+  color: black
+  specs: ../runs/lgw_http/seed3335/80      # stage 1 of the driver, on the source trace
+  specs_suffix: 80_Lgw
+
+series:
+  - name: Swing
+    pcaps:
+      - ../runs/lgw_http/seed3335/expt/swing.pcap
+    server_port: 20080
+    color: tab:red
+    specs:                                   # Experiments/reextract.sh, on each capture
+      - ../runs/lgw_http/seed3335/reextract/20080
+    specs_suffix: 20080_Swing
+
+lde:
+  finest_bin: 0.001       # seconds; "Smallest time scale = 1 msec" in the paper
+  metrics: [bytes, packets]
+  min_coefficients: 2
+
+plot:
+  title: "HTTP/lan-gateway, one Swing run (seed 3335)"
+  output_prefix: lgw_http_seed3335_energy

@@ -23,6 +23,8 @@ minimal patches. The reference documentation is in [`Docs/`](Docs/):
 | [Docs/workflow.md](Docs/workflow.md) | the pipeline stages (pcap → params → specs → sessions → traffic), original vs. local |
 | [Docs/setup.md](Docs/setup.md) | dependencies, build, environment, compiled-in paths, capture permissions |
 | [Docs/basic-run.md](Docs/basic-run.md) | the tested scenario, results, patches and known issues |
+| [Docs/technical-report/](Docs/technical-report/TechnicalReport.md) | technical report: every change and decision of the 2026 refactoring, and the experimental validation |
+| [Experiments/](Experiments/README.md) | the validation experiment: energy plots and tables, as in the Swing paper |
 | [Docs/paper/](Docs/paper/) | the Swing papers |
 | [Docs/kanban/](Docs/kanban/) | project task board |
 | [ReleaseNotes.md](ReleaseNotes.md) | version history |
@@ -68,16 +70,17 @@ spec:      sessions 63 conns 177 REQ bytes 748221 RSP bytes 2224144
 generated: connects 177 client sent 748221 client recv 2224144
 ```
 
-The driver needs no root privilege. To also capture the generated traffic, we run tcpdump
-in another terminal before starting the driver (HTTP uses server port 20080):
+The driver needs no root privilege. To also capture the generated traffic into
+`<workdir>/expt/swing.pcap`, we set `SWING_CAPTURE=1`; the driver then runs the generation
+inside its own user and network namespaces, where it may capture without root:
 
 ```bash
-sudo tcpdump -i lo -w swing.pcap 'tcp port 20080'
+SWING_CAPTURE=1 _install/bin/swing_local_basic.sh <pcaps>/lan-gateway-10s.pcap work/lgw 80 HTTP 3335 Lgw
 ```
 
-We assume that the `sudo` commands above work on the target machine; they were not part of the
-tested run. Results, patches and known issues (for example, all sessions start at t≈0) are in
-[Docs/basic-run.md](Docs/basic-run.md).
+Results, patches and known issues are in [Docs/basic-run.md](Docs/basic-run.md). The
+validation experiment of the technical report (energy plots and tables, as in the Swing paper)
+runs with `Experiments/run_lgw_http.sh <pcaps>` ([Experiments/README.md](Experiments/README.md)).
 
 If you use **Swingxficgenerator** in any work, please, cite the original paper. I also recomment the reading for a deeper undertanding of the tool.
 

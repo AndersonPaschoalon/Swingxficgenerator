@@ -55,17 +55,26 @@ generated lines are deterministic for a given seed.
 
 ## 3. Capturing the generated traffic
 
-The user who ran the test had no `CAP_NET_RAW`, so we validated the run with
-`strace` (exact bytes per system call) and with the loopback counters, as the
-driver prints. To capture the traffic as a pcap, we start tcpdump before the
-driver, in another terminal:
+Without a capture, the driver validates the run with `strace` (exact bytes per
+system call) and with the loopback counters.
+
+To capture the generated traffic as a pcap, we set `SWING_CAPTURE=1`. No root
+privilege is needed: the driver runs stage 3 inside new user and network
+namespaces (`unshare -rn`), where it may run tcpdump on a private loopback
+interface that carries only Swing's traffic. That loopback has an MTU of 1500
+bytes and no segmentation offload, so the capture holds Ethernet-sized packets.
+The capture is written to `<workdir>/expt/swing.pcap`:
 
 ```bash
-sudo tcpdump -i lo -w swing.pcap 'tcp port 20080'
+SWING_CAPTURE=1 _install/bin/swing_local_basic.sh <pcaps>/lan-gateway-10s.pcap work/lgw 80 HTTP 3335 Lgw
 ```
 
-The server port is 20080 for HTTP and 22222 for other classes. See
-[setup.md](setup.md), Section 5, for the `setcap` alternative.
+The server port is 20080 for HTTP and 22222 for other classes. This requires
+unprivileged user namespaces, which most distributions allow; where they are
+disabled, we can still capture on the host's loopback with
+`sudo tcpdump -i lo -w swing.pcap 'tcp port 20080'`, started before the driver.
+The technical report ([technical-report/TechnicalReport.md](technical-report/TechnicalReport.md),
+Section 3.6) explains the design.
 
 ## 4. Smoke test of the listener alone
 
@@ -157,3 +166,10 @@ The model and the parameter semantics were not changed.
    exercised and may misbehave on 64-bit systems.
 8. **`serverthink` is not applied** by the TCP listener (the sleep is commented
    out). This has no effect today, because stage 1 writes `serverthink fixed 0`.
+9. **Requests inflated in connections without a handshake (open).** When a
+   connection started before the capture, stage 1 may record the rest of a
+   response as a second request. In `lan-gateway-10s.pcap`, two such requests
+   of 177997 bytes hold 48% of the extracted request bytes, so Swing sends about
+   twice the request bytes of the trace. We did not find out whether this comes
+   from the original extraction or from `tcpdump_modern2old`. See the technical
+   report, Sections 4.4.2 and 4.5.

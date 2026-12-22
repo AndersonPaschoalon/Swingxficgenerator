@@ -99,13 +99,17 @@ neither.
 ## 5. Capture permissions
 
 Reading a pcap with tcpdump needs no privilege. Capturing on an interface needs
-`CAP_NET_RAW`. To capture the generated traffic on loopback (server port 20080
-for HTTP), we run:
+`CAP_NET_RAW`. The driver avoids that requirement with `SWING_CAPTURE=1`: stage 3
+runs inside new user and network namespaces (`unshare -rn`), where the user is
+root of a private loopback interface and may capture on it
+([basic-run.md](basic-run.md), Section 3). This needs `unshare` (util-linux),
+`ip` (iproute2), `ethtool` and unprivileged user namespaces
+(`sysctl kernel.unprivileged_userns_clone` = 1 and, on Ubuntu 24.04 and later,
+`kernel.apparmor_restrict_unprivileged_userns` = 0).
 
-```bash
-sudo tcpdump -i lo -w swing.pcap 'tcp port 20080'
-```
-
-As an alternative, `sudo setcap cap_net_raw,cap_net_admin=eip $(which tcpdump)`
-grants the capability to tcpdump once. Without either, we validate the run with
-`strace` and with the loopback interface counters, as the driver does.
+Where user namespaces are not available, we capture on the host's loopback
+instead, with `sudo tcpdump -i lo -w swing.pcap 'tcp port 20080'` started before
+the driver, or grant the capability to tcpdump once with
+`sudo setcap cap_net_raw,cap_net_admin=eip $(which tcpdump)`. Without any capture,
+we validate the run with `strace` and with the loopback interface counters, as
+the driver does.

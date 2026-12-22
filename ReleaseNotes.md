@@ -9,8 +9,10 @@ model parameters and generates real TCP/HTTP traffic on localhost. The
 extraction and the generation are Swing's own; two labeled stand-ins replace
 the parts of the original testbed we do not have (ModelNet and gexec). The
 build is reproducible from a fresh clone, with no versioned absolute paths.
-Known issues: the driver handles one port (class) per run and TCP only; RTT, capacity and loss
-are extracted but not emulated. See `Docs/basic-run.md`. This version has not
+Known issues: the driver handles one port (class) per run and TCP only; RTT,
+capacity and loss are extracted but not emulated; in connections that started
+before the capture, the extraction counts part of a response as a request,
+which inflates the request bytes. See `Docs/basic-run.md`. This version has not
 been tagged yet.
 
 #### Major changes
@@ -36,6 +38,15 @@ been tagged yet.
 - Documentation in `Docs/` (`setup.md`, `architecture.md`, `workflow.md`,
   `basic-run.md`), with the build and run instructions in the README, the
   original papers in `Docs/paper/` and the project kanban in `Docs/kanban/`.
+- `SWING_CAPTURE=1` in `swing_local_basic.sh` captures the generated traffic
+  into `<workdir>/expt/swing.pcap` without root privilege: the generation runs
+  inside its own user and network namespaces, on an Ethernet-like loopback.
+- `Experiments/`: the validation pipeline (energy plots of byte and packet
+  arrivals, and tables of traffic and model parameters, as in the Swing paper),
+  adapted from OpenLiTGen's `Analysis/`, with `run_lgw_http.sh`, which runs the
+  whole experiment on `lan-gateway-10s.pcap`.
+- Technical report (`Docs/technical-report/TechnicalReport.md`): every change
+  and decision of this version, and the experimental validation.
 
 #### Fixes
 

@@ -47,6 +47,36 @@ duração ou em 1,1 × o número de sessões. Essa leitura é nossa e está docu
 - Conexões por segundo: `22 19 22 12 10 23 24 24 13 8`.
 - O spec e o tráfego gerado batem byte a byte, e duas rodadas dão o mesmo `timecommonfile.new`.
 
+#### ✅🧪🔐 Capturar o tráfego do Swing em pcap e instalar o gawk
+
+**Resolvido sem `sudo` (2026-12-22).**
+- O `gawk` do sistema está instalado. O `build_local.sh` remove o wrapper local quando acha o gawk do sistema.
+- `SWING_CAPTURE=1` no `swing_local_basic.sh` roda o estágio 3 dentro de namespaces de usuário e de rede
+  (`unshare -rn`). Ali o usuário é root de um loopback privado e pode rodar o tcpdump (`-Z root`). Esse loopback
+  é configurado como Ethernet: MTU 1500, sem TSO, GSO nem GRO.
+- A captura fica em `<workdir>/expt/swing.pcap`. Na seed 3335 foram 5135 pacotes, contra 5162 no trace.
+
+A comparação com a fonte foi feita pelo pipeline `Experiments/`, adaptado do `Analysis/` do OpenLiTGen
+(relatório técnico, Seção 4).
+
+#### ✅🧪📄 Relatório técnico da refatoração do Swing e validação experimental
+
+`Docs/technical-report/TechnicalReport.md` (com `references.bib` e `figures/`) segue o template do relatório do
+OpenLiTGen. Ele documenta:
+- todas as alterações, adaptações e decisões da v0.4.0.0 (Seção 3 e Apêndices A e B);
+- a validação experimental passo a passo (Seção 4): 5 seeds no `lan-gateway-10s.pcap`, porta 80, com energy
+  plots de bytes e pacotes por direção, como no paper, e as tabelas de tráfego e de parâmetros.
+
+O pipeline está em `Experiments/`, copiado do `Analysis/` do OpenLiTGen e adaptado, e roda com
+`Experiments/run_lgw_http.sh <pcaps>`.
+
+**Resultados:**
+- O spec e o tráfego gerado batem exatamente.
+- A reextração recupera REQ, RSP, numpairs e reqthink.
+- Os parâmetros de sessão não voltam, porque o cenário tem um só cliente.
+- Nos energy plots, o Swing é mais rajado nas escalas finas, porque não há emulação de rede, como o próprio paper
+  mostra nas Figuras 14 e 15. Nas escalas intermediárias da direção de resposta, as curvas ficam próximas.
+
 ---
 
 ## 🚧 Em andamento / próximo imediato
@@ -54,16 +84,6 @@ duração ou em 1,1 × o número de sessões. Essa leitura é nossa e está docu
 ---
 
 ## 📋 Backlog
-
-#### ⬜🧪🔐 Capturar o tráfego do Swing em pcap e instalar o gawk
-
-`gawk` já está instalado no sistema (2026-12-22). O `build_local.sh` agora remove o wrapper local quando acha o gawk
-do sistema, e o cenário básico rodou com `/usr/bin/gawk`, com resultado reproduzível.
-
-Falta a ação que pede `sudo`:
-1. Capturar o tráfego gerado com `sudo tcpdump -i lo -w swing.pcap 'tcp port 20080'`, ou dar a capability uma
-   única vez com `sudo setcap cap_net_raw,cap_net_admin=eip $(which tcpdump)`.
-2. Comparar o pcap gerado com a fonte, por exemplo com o pipeline `Analysis/` do OpenLiTGen.
 
 #### ⬜🧪📦 Revisar e integrar o branch run/basic-scenario
 
@@ -75,9 +95,34 @@ Limitações conhecidas do cenário básico:
 - pcaps com poucas sessões (http, skype) não servem.
 Revisar a branch `run/basic-scenario` e fazer o merge.
 
+#### ⬜🧪🐛 Investigar REQ inflado em conexões sem handshake na extração
+
+**Problema (2026-12-22):** nas conexões que já estavam abertas quando a captura começou (sem handshake no trace),
+o estágio 1 registra o resto de uma resposta como um segundo REQ.
+
+**Exemplo:** no `lan-gateway-10s.pcap`, a conexão `172.16.133.37:50361 → 209.107.209.50:80` subiu 1405 bytes e
+desceu 179435. O `conninfo` registra `REQ 1404 / RSP 1438 / REQ 177997 / RSP 0`. Isso acontece duas vezes, e os
+dois REQs de 177997 bytes somam 48% dos bytes de REQ extraídos. Por isso, o Swing envia cerca de 2× os bytes de
+requisição do trace (relatório técnico, Seções 4.4.2 e 4.5).
+
+**Falta decidir:**
+- Se o erro vem da extração original ou do nosso `tcpdump_modern2old`. Testar com um trace no formato do tcpdump
+  3.9, ou ler o `getconndata`.
+- Se, sendo da extração original, corrigimos (mudaria a extração) ou só documentamos. A decisão é do Anderson.
+
 ---
 
 ## 🧊 Idea Pool
+
+#### 🧊🧪🌐 Emular a rede (RTT, banda, perda) com veth e netem no namespace
+
+O namespace de rede criado para a captura (`unshare -rn`) dá os privilégios para emular a rede sem root. Ideia:
+- criar um par veth por host;
+- aplicar com `tc netem` o RTT, a capacidade e a perda que o estágio 1 extrai;
+- usar um endereço de cliente por sessão.
+
+Isso substituiria o ModelNet num só host. Deve aproximar as escalas finas dos energy plots e recuperar os
+parâmetros de sessão na reextração (relatório técnico, Seção 5).
 
 ---
 

@@ -55,7 +55,7 @@ generation replays the empirical values of the trace, in their extracted order,
 rather than sampling a fitted distribution. Two other places draw from empirical
 CDFs: `generic` chooses clients and servers by CDF inversion (`getdeviate()` in
 `generic_class.cc`), and `genjobs` draws session arrivals from
-`sessstartcdf` (currently broken, see [basic-run.md](basic-run.md), Section 6).
+`sessstartcdf` (fixed in v0.4.0.0, see [basic-run.md](basic-run.md), Section 6).
 We found no parametric fitting (Weibull, Pareto, lognormal, and so on) in the
 code; a `resp zipf` syntax exists only in disabled code. We did not audit every
 extraction script line by line.
