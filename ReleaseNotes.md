@@ -1,5 +1,33 @@
 # Swingxficgenerator release notes
 
+## Version [v0.4.0.1](https://github.com/AndersonPaschoalon/Swingxficgenerator/releases/tag/v0.4.0.1)
+
+#### Summary
+
+Maintenance release after the merge and tag of v0.4.0.0: it updates the
+release notes and the project kanban. The code and its behavior are the same
+as in v0.4.0.0, and so are the known issues.
+
+#### Major changes
+
+- None.
+
+#### Minor changes
+
+- None.
+
+#### Features
+
+- None.
+
+#### Fixes
+
+- Release notes of v0.4.0.0: the summary no longer says that the version is
+  untagged, and it points to the technical report.
+- Kanban: the review and integration card of the v0.4.0.0 branch is done.
+
+----
+
 ## Version [v0.4.0.0](https://github.com/AndersonPaschoalon/Swingxficgenerator/releases/tag/v0.4.0.0)
 
 #### Summary
