@@ -77,15 +77,7 @@ O pipeline está em `Experiments/`, copiado do `Analysis/` do OpenLiTGen e adapt
 - Nos energy plots, o Swing é mais rajado nas escalas finas, porque não há emulação de rede, como o próprio paper
   mostra nas Figuras 14 e 15. Nas escalas intermediárias da direção de resposta, as curvas ficam próximas.
 
----
-
-## 🚧 Em andamento / próximo imediato
-
----
-
-## 📋 Backlog
-
-#### ⬜🧪📦 Revisar e integrar o branch run/basic-scenario
+#### ✅🧪📦 Revisar e integrar o branch run/basic-scenario
 
 Limitações conhecidas do cenário básico:
 - o driver trata uma porta/classe por execução, só TCP (o UDP é descartado no estágio 0);
@@ -94,6 +86,14 @@ Limitações conhecidas do cenário básico:
 - duas execuções simultâneas sobrescrevem os arquivos de configuração;
 - pcaps com poucas sessões (http, skype) não servem.
 Revisar a branch `run/basic-scenario` e fazer o merge.
+
+---
+
+## 🚧 Em andamento / próximo imediato
+
+---
+
+## 📋 Backlog
 
 #### ⬜🧪🐛 Investigar REQ inflado em conexões sem handshake na extração
 

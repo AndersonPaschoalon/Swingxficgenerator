@@ -12,8 +12,8 @@ build is reproducible from a fresh clone, with no versioned absolute paths.
 Known issues: the driver handles one port (class) per run and TCP only; RTT,
 capacity and loss are extracted but not emulated; in connections that started
 before the capture, the extraction counts part of a response as a request,
-which inflates the request bytes. See `Docs/basic-run.md`. This version has not
-been tagged yet.
+which inflates the request bytes. See `Docs/basic-run.md` and the technical report in
+`Docs/technical-report/`.
 
 #### Major changes
 
