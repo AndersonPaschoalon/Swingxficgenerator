@@ -3,9 +3,9 @@
 
 AC_PREREQ(2.59)
 AC_DEFINE(PACKAGE, "Swingxficgenerator")
-AC_DEFINE(VERSION, "0.3.1")
+AC_DEFINE(VERSION, "0.4.0.0")
 AC_INIT(PACKAGE, VERSION, swingxficgenerator@gmail.com)
-AM_INIT_AUTOMAKE("Swingxficgenerator", "0.3.1")
+AM_INIT_AUTOMAKE("Swingxficgenerator", "0.4.0.0")
 AM_CONFIG_HEADER(config.h)
 
 

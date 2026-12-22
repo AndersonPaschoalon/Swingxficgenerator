@@ -1,6 +1,6 @@
 # Swingxficgenerator release notes
 
-## Version [v0.3.3.0](https://github.com/AndersonPaschoalon/Swingxficgenerator/releases/tag/v0.3.3.0)
+## Version [v0.4.0.0](https://github.com/AndersonPaschoalon/Swingxficgenerator/releases/tag/v0.4.0.0)
 
 #### Summary
 
@@ -13,7 +13,7 @@ Known issues: in `genjobs`, every session start offset is negative, so all
 sessions start at `t = 0` (the fix is a model decision, still open); the
 driver handles one port (class) per run and TCP only; RTT, capacity and loss
 are extracted but not emulated. See `Docs/basic-run.md`. This version has not
-been tagged yet, and `configure.ac` still declares 0.3.1.
+been tagged yet.
 
 #### Major changes
 
@@ -21,13 +21,15 @@ been tagged yet, and `configure.ac` still declares 0.3.1.
 
 #### Minor changes
 
-- None.
+- Swing runs on a single modern Linux host. `scripts/swing_local_basic.sh`
+  runs the whole pipeline (pcap, parameters, traffic) on localhost, replacing
+  the ModelNet/gexec orchestration of the original testbed; hosts are mapped
+  to loopback addresses.
+- The version is declared once, in `configure.ac` (`0.4.0.0`); the README
+  title no longer repeats it.
 
 #### Features
 
-- `scripts/swing_local_basic.sh`: runs the whole pipeline (pcap, parameters,
-  traffic) on localhost, replacing the ModelNet/gexec orchestration. Hosts are
-  mapped to loopback addresses.
 - `scripts/tcpdump_modern2old`: converts the text output of tcpdump 4.x to the
   3.9 syntax that Swing parses.
 - `scripts/build_local.sh`: configures, builds and installs Swing into

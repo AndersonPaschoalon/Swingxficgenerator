@@ -1,4 +1,4 @@
-# Swingxficgenerator (v0.3.2)
+# Swingxficgenerator
 
 
 This is a re-upload for the Swing Traffic Generator. Its official homepage is located [**HERE**](https://cseweb.ucsd.edu/~kvishwanath/Swing/). 
