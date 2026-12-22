@@ -1,5 +1,33 @@
 # Swingxficgenerator release notes
 
+## Version [v0.4.0.1](https://github.com/AndersonPaschoalon/Swingxficgenerator/releases/tag/v0.4.0.1)
+
+#### Summary
+
+Maintenance release after the merge and tag of v0.4.0.0: it updates the
+release notes and the project kanban. The code and its behavior are the same
+as in v0.4.0.0, and so are the known issues.
+
+#### Major changes
+
+- None.
+
+#### Minor changes
+
+- None.
+
+#### Features
+
+- None.
+
+#### Fixes
+
+- Release notes of v0.4.0.0: the summary no longer says that the version is
+  untagged, and it points to the technical report.
+- Kanban: the review and integration card of the v0.4.0.0 branch is done.
+
+----
+
 ## Version [v0.4.0.0](https://github.com/AndersonPaschoalon/Swingxficgenerator/releases/tag/v0.4.0.0)
 
 #### Summary
@@ -12,8 +40,8 @@ build is reproducible from a fresh clone, with no versioned absolute paths.
 Known issues: the driver handles one port (class) per run and TCP only; RTT,
 capacity and loss are extracted but not emulated; in connections that started
 before the capture, the extraction counts part of a response as a request,
-which inflates the request bytes. See `Docs/basic-run.md`. This version has not
-been tagged yet.
+which inflates the request bytes. See `Docs/basic-run.md` and the technical report in
+`Docs/technical-report/`.
 
 #### Major changes
 
