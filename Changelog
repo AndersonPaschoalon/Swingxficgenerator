@@ -1,3 +1,6 @@
+Version history continues in ReleaseNotes.md (this file is kept for the
+autotools distribution, see EXTRA_DIST in Makefile.am).
+
 9/19/2008   (0.3.1)
             Beta Release.
 

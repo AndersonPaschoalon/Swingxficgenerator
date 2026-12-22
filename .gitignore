@@ -1,0 +1,40 @@
+# local build/install/run artifacts (2026 basic-run setup, see Docs/setup.md)
+_install/
+_deps/
+work/
+# captures of generated traffic (see Docs/basic-run.md)
+*.pcap
+*.o
+src/0_1_separate
+src/allpairs_smarter
+src/convert_date_precision
+src/estimatecapacity3
+src/filtermaxnumpairs
+src/generator_daemon
+src/generic
+src/genjobs
+src/getconndata
+src/getconninfo
+src/getduration
+src/getrttbwplr_nums
+src/gettimeofday
+src/listener
+src/moving_app_bw
+src/plrhelper1
+src/prepareforgetconndata_partial
+src/printedges
+src/printvertices
+src/repeattimecommonfile
+src/separateintoport_files
+src/startlistener
+src/vals_prctile
+# autotools outputs: generated per checkout by scripts/build_local.sh (configure
+# embeds the absolute --prefix in them, so they must not be versioned)
+/Makefile
+/src/Makefile
+/scripts/Makefile
+/config.h
+/config.log
+/config.status
+/stamp-h1
+src/.deps/

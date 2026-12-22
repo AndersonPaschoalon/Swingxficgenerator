@@ -796,8 +796,8 @@ int main (int argc , char * argv[]) {
 	//printstats_application(httpc);
 	/* done with all the class files */
 	/* then read in the generate file */
-    char command[10];
-	char this_class[10];
+    char command[256]; /* PATCH 2026: was [10]; overflowed on genjobs debug lines (stack smashing) */
+	char this_class[256]; /* PATCH 2026: was [10]; "TCPOTHER_like" does not fit */
 	int client_reserved, client_normal, server_reserved, server_normal,offset,total;
 	while(fgets(this_line,MAXLINELENGTH,generatefile)!=NULL) {
 		if(this_line[0]=='#')  continue;
